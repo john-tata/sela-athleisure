@@ -377,14 +377,17 @@ setHasVariants(false);
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <table className="w-full text-sm">
+  <div className="w-full overflow-x-auto">
+    <table className="min-w-[640px] w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
               <th className="text-left px-6 py-3.5 font-medium text-gray-500">Product</th>
               <th className="text-left px-6 py-3.5 font-medium text-gray-500">Price</th>
               <th className="text-left px-6 py-3.5 font-medium text-gray-500">Stock</th>
               <th className="text-left px-6 py-3.5 font-medium text-gray-500">Status</th>
-              <th className="text-right px-6 py-3.5 font-medium text-gray-500">Actions</th>
+              <th className="sticky right-0 bg-gray-50 text-right px-4 py-3.5 font-medium text-gray-500 z-10">
+  Actions
+</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -430,7 +433,7 @@ setHasVariants(false);
   </span>
 )}
                 </td>
-                <td className="px-6 py-4">
+                <td className="sticky right-0 bg-white px-4 py-4 z-10">
                  <div className="flex items-center justify-end gap-2">
   <button
     onClick={() => openEdit(product)}
@@ -466,6 +469,7 @@ setHasVariants(false);
             ))}
           </tbody>
         </table>
+      </div>
       </div>
 
       {/* ADD MODAL */}
