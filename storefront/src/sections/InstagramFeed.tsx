@@ -2,12 +2,12 @@ import React from 'react';
 import { Instagram } from 'lucide-react';
 
 const instagramImages = [
-  { src: '/assets/insta-1.jpg', alt: 'SELA look 1' },
-  { src: '/assets/insta-2.jpg', alt: 'SELA look 2' },
-  { src: '/assets/insta-3.jpg', alt: 'SELA look 3' },
-  { src: '/assets/insta-4.jpg', alt: 'SELA look 4' },
-  { src: '/assets/insta-5.jpg', alt: 'SELA look 5' },
-  { src: '/assets/insta-6.jpg', alt: 'SELA look 6' },
+  { src: '/assets/instagram-1.jpg', alt: 'SELA look 1' },
+  { src: '/assets/instagram-2.jpg', alt: 'SELA look 2' },
+  { src: '/assets/instagram-3.jpg', alt: 'SELA look 3' },
+  { src: '/assets/instagram-4.jpg', alt: 'SELA look 4' },
+  { src: '/assets/instagram-5.jpg', alt: 'SELA look 5' },
+  { src: '/assets/instagram-6.jpg', alt: 'SELA look 6' },
 ];
 
 const INSTAGRAM_URL = 'https://instagram.com/selaathleisure';

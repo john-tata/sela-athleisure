@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const compression = require('compression');
 const morgan = require('morgan');
 const errorHandler = require('./middleware/errorHandler');
+const paymentService = require('./modules/payments/payment.service');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -80,9 +81,20 @@ app.use(compression());
 app.use(morgan('dev'));
 
 // Paystack webhook needs raw body for signature verification
-app.use(
+app.post(
   '/api/v1/payments/webhook',
-  express.raw({ type: 'application/json' })
+  express.raw({ type: 'application/json' }),
+  async (req, res, next) => {
+    try {
+      await paymentService.handleWebhook(
+        req.body,
+        req.headers['x-paystack-signature']
+      );
+      res.sendStatus(200);
+    } catch (err) {
+      next(err);
+    }
+  }
 );
 
 app.use(express.json());

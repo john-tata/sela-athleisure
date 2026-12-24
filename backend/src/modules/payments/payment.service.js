@@ -81,6 +81,45 @@ async function initializePayment(order, email) {
 }
 
 /**
+ * Mark an order as paid and reduce stock, only once.
+ * Both the verify endpoint and the webhook call this.
+ */
+async function markOrderPaid(payment) {
+  const { data: order, error } = await supabaseAdmin
+    .from('orders')
+    .select('id, total')
+    .eq('order_number', payment.reference)
+    .maybeSingle();
+
+  if (error) throw new AppError(error.message, 500, 'DATABASE_ERROR');
+  if (!order) return;
+
+  if (payment.amount < Math.round(order.total * 100)) {
+    console.error('Paid amount is less than order total:', payment.reference);
+    return;
+  }
+
+  // The payment_status filter means only the first caller updates the row
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from('orders')
+    .update({
+      payment_status: 'paid',
+      status: 'confirmed',
+      paystack_reference: payment.reference,
+      paid_at: payment.paid_at || new Date().toISOString(),
+    })
+    .eq('id', order.id)
+    .neq('payment_status', 'paid')
+    .select('id');
+
+  if (updateError) throw new AppError(updateError.message, 500, 'DATABASE_ERROR');
+
+  if (updated.length > 0) {
+    await orderService.reduceInventory(order.id);
+  }
+}
+
+/**
  * Verify Paystack payment
  */
 async function verifyPayment(reference) {
@@ -103,93 +142,41 @@ async function verifyPayment(reference) {
 console.log("PAYSTACK VERIFY:", paymentData);
 
   // Update order payment status based on verification
-if (paymentData.status === 'success') {
-  const { data, error } = await supabaseAdmin
-  .from('orders')
-  .update({
-    payment_status: 'paid',
-    status: 'confirmed',
-    paystack_reference: paymentData.reference,
-  })
-  .eq('order_number', paymentData.reference)
-  .select();
-
-console.log("UPDATED ORDER:", data);
-console.log("UPDATE ERROR:", error);
-
-  const { data: order } = await supabaseAdmin
-    .from('orders')
-    .select('id')
-    .eq('order_number', paymentData.reference)
-    .single();
-
-  if (order) {
-    await orderService.reduceInventory(order.id);
+  if (paymentData.status === 'success') {
+    await markOrderPaid(paymentData);
+  } else if (paymentData.status === 'failed') {
+    await supabaseAdmin
+      .from('orders')
+      .update({ payment_status: 'failed' })
+      .eq('order_number', paymentData.reference)
+      .neq('payment_status', 'paid');
   }
-
-} else {
-  await supabaseAdmin
-    .from('orders')
-    .update({
-      payment_status: 'failed',
-    })
-    .eq('order_number', paymentData.reference);
-}
 
   return paymentData;
 }
 
 /**
- * Handle Paystack webhook
+ * Handle Paystack webhook. rawBody is the unparsed request body (Buffer).
  */
-async function handleWebhook(event, signature) {
+async function handleWebhook(rawBody, signature) {
   // Verify HMAC-SHA512 signature
   const hash = crypto
     .createHmac('sha512', PAYSTACK_SECRET)
-    .update(event, 'utf8')
+    .update(rawBody)
     .digest('hex');
 
   if (hash !== signature) {
     throw new AppError('Invalid webhook signature', 400, 'INVALID_SIGNATURE');
   }
 
-  const payload = JSON.parse(event);
-  const eventType = payload.event;
-  const data = payload.data;
+  const { event, data } = JSON.parse(rawBody.toString('utf8'));
 
-  if (eventType === 'charge.success') {
-    await supabaseAdmin
-      .from('orders')
-      .update({
-        payment_status: 'paid',
-        status: 'confirmed',
-        paid_at: data.paid_at,
-      })
-      .eq('order_number', data.reference);
-
+  if (event === 'charge.success') {
+    await markOrderPaid(data);
     return { status: 'paid', reference: data.reference };
   }
-const { data: order } = await supabaseAdmin
-  .from('orders')
-  .select('id')
-  .eq('order_number', paymentData.reference)
-  .single();
 
-if (order) {
-  await orderService.reduceInventory(order.id);
-}
-  if (eventType === 'charge.failed') {
-    await supabaseAdmin
-      .from('orders')
-      .update({
-        payment_status: 'failed',
-      })
-      .eq('order_number', data.reference);
-
-    return { status: 'failed', reference: data.reference };
-  }
-
-  return { status: 'ignored', event: eventType };
+  return { status: 'ignored', event };
 }
 
 module.exports = {
