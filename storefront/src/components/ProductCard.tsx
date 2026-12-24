@@ -171,7 +171,7 @@ const handleWishlist = useCallback(
           {product.id && (
             <button
               onClick={handleQuickAdd}
-              className={`absolute bottom-0 left-0 right-0 flex items-center justify-center gap-2 py-3 font-body text-sm font-medium uppercase tracking-wider transition-all duration-300 ${
+              className={`absolute bottom-0 left-0 right-0 flex items-center justify-center gap-2 py-3 font-body text-sm font-medium uppercase tracking-wider transition-all duration-300 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 ${
                 justAdded
                   ? "bg-green-600 text-white translate-y-0 opacity-100"
                   : isHovered
