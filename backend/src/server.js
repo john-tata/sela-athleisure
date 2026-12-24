@@ -123,6 +123,12 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Stop browsers reusing one site's cached response on another
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 // API Routes
 app.use('/api/v1/favorites', favoriteRoutes);
 app.use('/api/v1/products', productRoutes);
