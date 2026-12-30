@@ -1,3 +1,4 @@
+import FallingLeaves from '@/components/FallingLeaves';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '@/lib/api';
 
@@ -87,11 +88,12 @@ export default function HeroCarousel() {
 
   if (displaySlides.length === 0) {
     return (
-      <section className="relative w-full h-screen bg-neutral-900 flex items-center justify-center">
+      <section className="relative w-full h-screen overflow-hidden bg-neutral-900 flex items-center justify-center">
         <div className="text-center text-white">
           <h1 className="text-4xl md:text-6xl font-bold mb-4">SELA ATHLEISURE</h1>
           <p className="text-lg text-neutral-400">Premium Activewear for Every Movement</p>
         </div>
+        <FallingLeaves enabled={true} />
       </section>
     );
   }
@@ -212,6 +214,11 @@ export default function HeroCarousel() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
       </button>
+  <FallingLeaves
+  enabled={true}
+  count={24}
+  wind={20}
+/>
     </section>
   );
 }

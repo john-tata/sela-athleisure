@@ -1,3 +1,4 @@
+import FallingLeaves from "@/components/FallingLeaves";
 import HeroCarousel from '@/sections/HeroCarousel';
 import FeatureStrip from '@/sections/FeatureStrip';
 import NewCollection from '@/sections/NewCollection';
@@ -11,6 +12,7 @@ import Newsletter from '@/sections/Newsletter';
 export default function Home() {
   return (
     <main>
+      <FallingLeaves />
       <HeroCarousel />
       <FeatureStrip />
       <NewCollection />

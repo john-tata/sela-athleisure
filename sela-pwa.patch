@@ -1,0 +1,118 @@
+diff --git a/storefront/index.html b/storefront/index.html
+index 388173f2..37355163 100644
+--- a/storefront/index.html
++++ b/storefront/index.html
+@@ -90,6 +90,8 @@
+       href="/apple-touch-icon.png"
+     />
+     <link rel="manifest" href="/site.webmanifest" />
++    <meta name="mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-title" content="SELA" />
+   </head>
+ 
+   <body>
+diff --git a/storefront/public/offline.html b/storefront/public/offline.html
+new file mode 100644
+index 00000000..ab0b15d7
+--- /dev/null
++++ b/storefront/public/offline.html
+@@ -0,0 +1,17 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <title>SELA - Offline</title>
++    <style>
++      body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 12px; text-align: center; background: #0a0a0a; color: #fff; font-family: sans-serif; padding: 24px; }
++      a { color: #c89a5a; }
++    </style>
++  </head>
++  <body>
++    <h1>You're offline</h1>
++    <p>Check your connection and try again.</p>
++    <a href="/">Reload</a>
++  </body>
++</html>
+diff --git a/storefront/public/site.webmanifest b/storefront/public/site.webmanifest
+new file mode 100644
+index 00000000..bad289bc
+--- /dev/null
++++ b/storefront/public/site.webmanifest
+@@ -0,0 +1,23 @@
++{
++  "name": "SELA Athleisure",
++  "short_name": "SELA",
++  "description": "Gym wear and activewear in Nigeria",
++  "id": "/",
++  "start_url": "/",
++  "scope": "/",
++  "display": "standalone",
++  "background_color": "#0A0A0A",
++  "theme_color": "#0A0A0A",
++  "icons": [
++    {
++      "src": "/favicon-192x192.png",
++      "sizes": "192x192",
++      "type": "image/png"
++    },
++    {
++      "src": "/favicon-512x512.png",
++      "sizes": "512x512",
++      "type": "image/png"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/storefront/public/sw.js b/storefront/public/sw.js
+new file mode 100644
+index 00000000..32206fcc
+--- /dev/null
++++ b/storefront/public/sw.js
+@@ -0,0 +1,16 @@
++// Only shows an offline page. Nothing else is cached, so the store is never stale.
++const CACHE = 'sela-offline-v1';
++
++self.addEventListener('install', (event) => {
++  event.waitUntil(caches.open(CACHE).then((cache) => cache.add('/offline.html')));
++  self.skipWaiting();
++});
++
++self.addEventListener('activate', (event) => {
++  event.waitUntil(self.clients.claim());
++});
++
++self.addEventListener('fetch', (event) => {
++  if (event.request.mode !== 'navigate') return;
++  event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')));
++});
+diff --git a/storefront/src/components/ProductCard.tsx b/storefront/src/components/ProductCard.tsx
+index deb0d619..5403de0b 100644
+--- a/storefront/src/components/ProductCard.tsx
++++ b/storefront/src/components/ProductCard.tsx
+@@ -171,7 +171,7 @@ const handleWishlist = useCallback(
+           {product.id && (
+             <button
+               onClick={handleQuickAdd}
+-              className={`absolute bottom-0 left-0 right-0 flex items-center justify-center gap-2 py-3 font-body text-sm font-medium uppercase tracking-wider transition-all duration-300 ${
++              className={`absolute bottom-0 left-0 right-0 flex items-center justify-center gap-2 py-3 font-body text-sm font-medium uppercase tracking-wider transition-all duration-300 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 ${
+                 justAdded
+                   ? "bg-green-600 text-white translate-y-0 opacity-100"
+                   : isHovered
+diff --git a/storefront/src/main.tsx b/storefront/src/main.tsx
+index f1bca353..296e019c 100644
+--- a/storefront/src/main.tsx
++++ b/storefront/src/main.tsx
+@@ -17,4 +17,10 @@ createRoot(document.getElementById('root')!).render(
+       </BrowserRouter>
+     </HelmetProvider>
+   </StrictMode>,
+-)
+\ No newline at end of file
++)
++
++if (import.meta.env.PROD && 'serviceWorker' in navigator) {
++  window.addEventListener('load', () => {
++    navigator.serviceWorker.register('/sw.js').catch(console.error)
++  })
++}

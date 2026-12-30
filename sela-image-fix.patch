@@ -1,0 +1,36 @@
+diff --git a/storefront/src/sections/InstagramFeed.tsx b/storefront/src/sections/InstagramFeed.tsx
+index 034a9330..7121b8dc 100644
+--- a/storefront/src/sections/InstagramFeed.tsx
++++ b/storefront/src/sections/InstagramFeed.tsx
+@@ -2,12 +2,12 @@ import React from 'react';
+ import { Instagram } from 'lucide-react';
+ 
+ const instagramImages = [
+-  { src: '/assets/insta-1.jpg', alt: 'SELA look 1' },
+-  { src: '/assets/insta-2.jpg', alt: 'SELA look 2' },
+-  { src: '/assets/insta-3.jpg', alt: 'SELA look 3' },
+-  { src: '/assets/insta-4.jpg', alt: 'SELA look 4' },
+-  { src: '/assets/insta-5.jpg', alt: 'SELA look 5' },
+-  { src: '/assets/insta-6.jpg', alt: 'SELA look 6' },
++  { src: '/assets/instagram-1.jpg', alt: 'SELA look 1' },
++  { src: '/assets/instagram-2.jpg', alt: 'SELA look 2' },
++  { src: '/assets/instagram-3.jpg', alt: 'SELA look 3' },
++  { src: '/assets/instagram-4.jpg', alt: 'SELA look 4' },
++  { src: '/assets/instagram-5.jpg', alt: 'SELA look 5' },
++  { src: '/assets/instagram-6.jpg', alt: 'SELA look 6' },
+ ];
+ 
+ const INSTAGRAM_URL = 'https://instagram.com/selaathleisure';
+diff --git a/storefront/vite.config.ts b/storefront/vite.config.ts
+index d94d8917..84486029 100644
+--- a/storefront/vite.config.ts
++++ b/storefront/vite.config.ts
+@@ -5,7 +5,7 @@ import { inspectAttr } from 'kimi-plugin-inspect-react'
+ 
+ // https://vite.dev/config/
+ export default defineConfig({
+-  base: './',
++  base: '/',
+   plugins: [inspectAttr(), react()],
+   server: {
+     port: 5173,
